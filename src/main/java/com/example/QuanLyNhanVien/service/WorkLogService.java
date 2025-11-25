@@ -41,12 +41,12 @@ public class WorkLogService {
         log.setWorkDate(dto.getWorkDate());
         log.setStartTime(dto.getStartTime());
         log.setEndTime(dto.getEndTime());
+
         WorkLog saved = workLogRepository.save(log);
 
         recalculateDailySummary(staff.getId(), dto.getWorkDate());
         return saved;
     }
-
     @Transactional(readOnly = true)
     public List<WorkLog> listByStaffAndDate(Long staffId, LocalDate date) {
         return workLogRepository.findByStaffIdAndWorkDate(staffId, date);
@@ -59,7 +59,6 @@ public class WorkLogService {
             .sum();
         BigDecimal totalHours = BigDecimal.valueOf(totalMinutes)
             .divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP);
-
         DailyWorkSummary summary = dailyWorkSummaryRepository
             .findByStaffIdAndWorkDate(staffId, date)
             .orElseGet(() -> {
